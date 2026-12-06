@@ -6,36 +6,45 @@ against the live repo or a fresh check run in the same session.
 
 ## 1. Analysis complete (all done — re-verify, don't re-do)
 
-- [ ] Phase A — ingest: `data/processed/f1.db` builds from raw CSVs
+- [x] Phase A — ingest: `data/processed/f1.db` builds from raw CSVs
       with `python3 src/ingest.py` — 112,650 fact rows, 0 rejected.
-- [ ] Phase B — cohorts + LTV: `sql/09` + re-check `sql/13` — 23
+- [x] Phase B — cohorts + LTV: `sql/09` + re-check `sql/13` — 23
       cohorts, LTV flat BRL 131–167.
-- [ ] Phase C — RFM + churn: `sql/10`, `sql/11` — churn 69.99%.
-- [ ] Phase D — validation + restatement + clean trend: `sql/12`
+- [x] Phase C — RFM + churn: `sql/10`, `sql/11` — churn 69.99%.
+- [x] Phase D — validation + restatement + clean trend: `sql/12`
       (11 headlines reconcile 3 ways), `sql/14` (restated revenue
       BRL 13,494,400.74), `sql/15` (Nov 2016 gap is in the source),
       `sql/16` (clean trend Jan 2017 → Aug 2018).
-- [ ] Phase E — Power BI: model + 12 DAX measures
+- [x] Phase E — Power BI: model + 12 DAX measures
       (`powerbi/verified_measures.json`), 3 page layouts + previews,
       publish guide, README draft.
-- [ ] Phase F prep — architecture diagram
+- [x] Phase F prep — architecture diagram
       (`docs/architecture.mmd` + `outputs/architecture_diagram.png`).
 
 ## 2. Regression sweep (run every check script fresh on publish day)
 
-- [ ] `python3 src/validate_headlines.py` — 11 checks
-- [ ] `python3 src/check_rfm.py` — 30 checks
-- [ ] `python3 src/check_order_status.py` — 36 checks
-- [ ] `python3 src/check_ltv_recheck.py` — 13 checks
-- [ ] `python3 src/check_nov2016_gap.py` — 26 checks
-- [ ] `python3 src/check_clean_trend.py` — 25 checks
-- [ ] `python3 src/check_powerbi_model.py` — 32 checks
-- [ ] `python3 src/check_dashboard_pages.py` — 29 checks
-- [ ] `python3 src/check_phase_e_publish.py` — 70 checks
-- [ ] `python3 src/check_architecture.py` — 62 checks
-- [ ] `python3 src/check_one_pager.py` — 46 checks
-- [ ] `python3 src/check_executive_summary.py` — 110 checks
-- [ ] `python3 src/check_phase_f_polish.py` — README polish + this checklist
+- [x] `python3 src/validate_headlines.py` — 11 checks
+- [x] `python3 src/check_rfm.py` — 30 checks
+- [x] `python3 src/check_order_status.py` — 36 checks
+- [x] `python3 src/check_ltv_recheck.py` — 13 checks
+- [x] `python3 src/check_nov2016_gap.py` — 26 checks
+- [x] `python3 src/check_clean_trend.py` — 25 checks
+- [x] `python3 src/check_powerbi_model.py` — 34 checks
+- [x] `python3 src/check_dashboard_pages.py` — 29 checks
+- [x] `python3 src/check_phase_e_publish.py` — 70 checks
+- [x] `python3 src/check_architecture.py` — 62 checks
+- [x] `python3 src/check_one_pager.py` — 46 checks
+- [x] `python3 src/check_executive_summary.py` — 110 checks
+- [x] `python3 src/check_phase_f_polish.py` — 72 checks — README polish + this checklist
+
+**Review week — Sun 6 Dec 2026:** suite 558 → 564 checks (+2 Power BI
+model checks pinning the churn/repeat keys `build_model.py` must write,
++4 polish checks pinning the working ingest command, the pip-install
+step, the `.gitignore` `*.db` exclusion, and the README total
+self-count). All green on a fresh-clone rebuild; the pre-fix rebuild
+crashed 7 check scripts + 2 render scripts with `KeyError` because
+`build_model.py` rewrote `verified_measures.json` without the 4
+churn/repeat keys (fixed in `powerbi/build_model.py`).
 
 All must pass with 0 failures. Any failure stops the publish —
 fix it, re-run, and say so plainly in the day's report.

@@ -144,6 +144,11 @@ def main():
     ap.add_argument("--db", default=str(PROJECT / "data" / "processed" / "f1.db"))
     args = ap.parse_args()
 
+    if not Path(args.db).exists():
+        # Clean FAIL, not a sqlite3 traceback (review week, 6 Dec 2026).
+        print(f"ERROR: {args.db} missing — run src/ingest.py first")
+        return 1
+
     print("== Python recompute (raw CSVs, no DB) ==")
     py = python_recompute()
     print("== SQL re-derivation (sql/12) ==")

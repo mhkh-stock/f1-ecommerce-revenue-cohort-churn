@@ -139,8 +139,39 @@ check("README still says the report link is empty until built",
 check("README still says no .pbix is bundled",
       "No `.pbix` is bundled" in readme)
 check("README carries the LIVE status line with publish date and repo link",
-      "LIVE — published 27 Nov 2026" in readme
+      "LIVE — published Fri 27 Nov 2026" in readme
       and "github.com/mhkh-stock/f1-ecommerce-revenue-cohort-churn" in readme)
+
+# --- 6. Reproduce block + gitignore + self-count (review week, 6 Dec 2026) --
+check("README reproduce block shows the working ingest command",
+      "src/ingest.py --source-dir data/raw --db data/processed/f1.db"
+      in readme)
+check("README reproduce block has a pip-install step",
+      "pip install -r requirements.txt" in readme)
+gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8") \
+    if (ROOT / ".gitignore").exists() else ""
+check(".gitignore exists and excludes *.db (never a bare .db path)",
+      (ROOT / ".gitignore").exists() and "*.db" in gitignore
+      and "data/processed/f1.db" not in gitignore
+      and "powerbi/f1_powerbi.db" not in gitignore
+      and "!data/" not in gitignore,
+      ".gitignore missing or does not exclude *.db")
+# Self-count: the README's claimed total must equal the checklist
+# sweep sum (this file excluded — it is counted below) plus this
+# file's own total. Runs last: PASSES + FAILURES so far, +1 for
+# this check itself, is this file's final total.
+sweep_counts = {}
+for line in checklist.splitlines():
+    mm = re.search(r"src/([A-Za-z0-9_]+\.py)` — (\d+) checks", line)
+    if mm and mm.group(1) != "check_phase_f_polish.py":
+        sweep_counts[mm.group(1)] = int(mm.group(2))
+own_total = PASSES[0] + len(FAILURES) + 1
+claimed = re.search(r"\((\d+) checks, 0 failures\)", readme)
+check("README total = checklist sweep sum + this file",
+      bool(claimed)
+      and int(claimed.group(1)) == sum(sweep_counts.values()) + own_total,
+      f"claimed={claimed.group(1) if claimed else None} "
+      f"sweep={sum(sweep_counts.values())} own={own_total}")
 
 print(f"{PASSES[0]} checks passed, {len(FAILURES)} failed")
 for f in FAILURES:

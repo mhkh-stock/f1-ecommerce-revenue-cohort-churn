@@ -1,0 +1,8 @@
+# Generated databases — rebuildable from the pushed scripts + raw
+# CSVs, never uploaded. (Not a bare `data/...db` path: every .db
+# in the project is generated, so the wildcard covers them all.)
+*.db
+# Python
+__pycache__/
+*.pyc
+.venv/

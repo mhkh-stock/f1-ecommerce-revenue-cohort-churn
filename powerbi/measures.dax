@@ -62,7 +62,8 @@ DIVIDE ( [Total Revenue (Restated)], [Total Orders (Restated)] )
 Avg Spend per Customer (Restated) =
 DIVIDE ( [Total Revenue (Restated)], [Total Customers (Restated)] )
 // Verified: BRL 142.07 — the flat-LTV headline (range BRL 131–167
-// by cohort, sql/09 + sql/13).
+// by cohort on the all-status basis, sql/09 + sql/13; restated
+// range BRL 131–163).
 
 // ── Retention ──
 Repeat Buyer Rate =

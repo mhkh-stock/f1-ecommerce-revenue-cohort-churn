@@ -70,6 +70,13 @@ def main() -> int:
     if not MODEL.exists():
         print("ERROR: model database missing — run powerbi/build_model.py first")
         return 1
+    if not Path(args.db).exists():
+        print("ERROR: canonical database missing — run src/ingest.py first")
+        return 1
+    if not MEASURES.exists():
+        print("ERROR: verified_measures.json missing — run "
+              "powerbi/build_model.py first")
+        return 1
     canon = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
     con = sqlite3.connect(f"file:{MODEL}?mode=ro", uri=True)
     m = json.loads(MEASURES.read_text(encoding="utf-8"))
@@ -100,6 +107,16 @@ def main() -> int:
                    f"WHERE NOT ({R})") == 467)
 
     print("== verified measures recomputed from the model ==")
+    # Regression (review week, 6 Dec 2026): build_model.py once
+    # rewrote verified_measures.json WITHOUT the churn/repeat keys,
+    # so every later reader crashed with KeyError instead of a clean
+    # FAIL. Pin the keys first, then the values.
+    check("verified_measures.json carries the 4 churn/repeat keys "
+          "build_model.py must write",
+          all(k in m for k in ("churned_restated", "churn_rate_restated",
+                               "repeat_buyers_restated",
+                               "repeat_buyer_rate_restated")),
+          f"keys={sorted(m)}")
     check("restated revenue = BRL 13,494,400.74 (sql/14)",
           abs(one(con, f"SELECT SUM(price) FROM fact_order_items WHERE {R}")
               - PUBLISHED["revenue_restated"]) < TOL)
@@ -138,8 +155,8 @@ def main() -> int:
           abs(100 * m["total_freight_restated"] / m["total_revenue_restated"]
               - m["freight_pct_revenue_restated"]) < TOL)
     check("repeat buyers restated = 2,887 (3.04%)",
-          m["repeat_buyers_restated"] == 2_887
-          and abs(m["repeat_buyer_rate_restated"] - 3.04) < 0.01)
+          m.get("repeat_buyers_restated") == 2_887
+          and abs(m.get("repeat_buyer_rate_restated", -1) - 3.04) < 0.01)
     check("churned restated = 66,476 (69.99%, sql/14)",
           one(con, f"SELECT COUNT(*) FROM (SELECT c.customer_unique_id, "
                    f"MAX(f.date_id) mx FROM fact_order_items f "
@@ -147,6 +164,11 @@ def main() -> int:
                    f"WHERE {R} GROUP BY c.customer_unique_id "
                    f"HAVING mx < '2018-04-17')")
           == PUBLISHED["churned_restated"])
+    check("verified_measures.json churn/repeat values match the model DB",
+          m.get("churned_restated") == PUBLISHED["churned_restated"]
+          and abs(m.get("churn_rate_restated", -1) - 69.99) < 0.01
+          and m.get("repeat_buyers_restated") == 2_887
+          and abs(m.get("repeat_buyer_rate_restated", -1) - 3.04) < 0.01)
     check("items over 100% freight restated = 4,100 (< 4,119 all-status)",
           m["items_over_100pct_freight_restated"] == 4_100
           and m["items_over_100pct_freight_all"] == 4_119)

@@ -173,6 +173,31 @@ def main() -> int:
         f"SELECT SUM(price) FROM fact_order_items WHERE {restated} "
         f"AND substr(date_id, 1, 7) = ?", (measures["peak_month_restated"],)), 2)
 
+    # Churn + repeat buyers (restated basis, same definitions as
+    # sql/14 and src/check_powerbi_model.py): a customer is churned
+    # when their last RESTATED purchase is before 2018-04-17 (6
+    # months before the 2018-10-17 cut-off); a repeat buyer has 2+
+    # distinct restated orders. These four keys were missing from
+    # the written file before review week (6 Dec 2026) — without
+    # them the render scripts and seven check scripts crashed with
+    # KeyError on a fresh rebuild, even though the shipped
+    # verified_measures.json carried them.
+    cust_last = (
+        "SELECT c.customer_unique_id, MAX(f.date_id) AS last_date, "
+        "COUNT(DISTINCT f.order_id) AS orders FROM fact_order_items f "
+        "JOIN dim_customer c ON f.customer_id = c.customer_id "
+        f"WHERE {restated} GROUP BY c.customer_unique_id")
+    measures["churned_restated"] = one(
+        f"SELECT COUNT(*) FROM ({cust_last}) WHERE last_date < '2018-04-17'")
+    measures["churn_rate_restated"] = round(
+        100 * measures["churned_restated"]
+        / measures["total_customers_restated"], 2)
+    measures["repeat_buyers_restated"] = one(
+        f"SELECT COUNT(*) FROM ({cust_last}) WHERE orders >= 2")
+    measures["repeat_buyer_rate_restated"] = round(
+        100 * measures["repeat_buyers_restated"]
+        / measures["total_customers_restated"], 2)
+
     import json
     with open(POWERBI / "verified_measures.json", "w", encoding="utf-8") as f:
         json.dump(measures, f, indent=2, sort_keys=True)

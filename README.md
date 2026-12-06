@@ -1,7 +1,7 @@
 # Flagship 1 — E-commerce Revenue, Cohort & Churn Analysis
 
-**Status: LIVE — published 27 Nov 2026: https://github.com/mhkh-stock/f1-ecommerce-revenue-cohort-churn**
-The analysis is complete and verified (558 checks, 0 failures); the
+**Status: LIVE — published Fri 27 Nov 2026: https://github.com/mhkh-stock/f1-ecommerce-revenue-cohort-churn**
+The analysis is complete and verified (564 checks, 0 failures); the
 Power BI report link below is still empty until the `.pbix` is built
 in Power BI Desktop (see `powerbi/publish-guide.md`).
 
@@ -67,7 +67,7 @@ geography, not in loyalty.
    611 repeat buyers holding BRL 168,541.14.
 
 Full reasoning: `analysis/recommendations.md` (3 recommendations)
-and `analysis/executive_summary.md` (2-page draft).
+and `analysis/executive_summary.md` (2-page final).
 
 ## The dashboard
 
@@ -114,17 +114,25 @@ analysis/            One note per finding, each tied to its SQL
 ```
 
 ```bash
-python3 src/ingest.py                 # builds data/processed/f1.db (112,650 rows)
+pip install -r requirements.txt  # matplotlib, reportlab, pypdf (Python 3.12)
+python3 src/ingest.py --source-dir data/raw --db data/processed/f1.db
+python3 powerbi/build_model.py    # builds powerbi/f1_powerbi.db + verified_measures.json
+python3 src/render_powerbi_previews.py
+python3 src/render_dashboard_pages.py
+python3 src/build_one_pager.py
 python3 src/validate_headlines.py     # 11 checks — all headlines reconcile
+python3 src/check_rfm.py             # 30 checks — RFM + churn
 python3 src/check_order_status.py     # 36 checks — restatement
+python3 src/check_ltv_recheck.py      # 13 checks — per-cohort LTV re-check
+python3 src/check_nov2016_gap.py      # 26 checks — Nov 2016 gap
 python3 src/check_clean_trend.py      # 25 checks — clean trend
-python3 src/check_powerbi_model.py    # 32 checks — DAX measure values
+python3 src/check_powerbi_model.py    # 34 checks — DAX measure values
 python3 src/check_dashboard_pages.py  # 29 checks — page layouts + previews
 python3 src/check_phase_e_publish.py  # 70 checks — publish guide + this README
 python3 src/check_architecture.py     # 62 checks — architecture diagram
 python3 src/check_one_pager.py        # 46 checks — one-pager (md + pdf)
 python3 src/check_executive_summary.py # 110 checks — executive summary final pass (restated)
-python3 src/check_phase_f_polish.py   # checks — README polish + publish checklist
+python3 src/check_phase_f_polish.py   # 72 checks — README polish + publish checklist
 ```
 
 Architecture: `docs/architecture.mmd` (rendered as
@@ -158,10 +166,10 @@ headline number traced end to end.
 
 ```
 f1-ecommerce-revenue-cohort-churn/
-├── README.md                 ← this file (DRAFT until Phase F)
+├── README.md                 ← this file (LIVE since 27 Nov 2026)
 ├── PLAN.md                   ← phases A–F + deadlines
 ├── sql/                      ← 16 query files + schema.sql
-├── src/                      ← ingest + download + validate + 12 check scripts + 2 render scripts
+├── src/                      ← ingest + download + validate + 12 check scripts + 2 render scripts + one-pager builder
 ├── analysis/                 ← 12 finding notes (incl. executive summary)
 ├── docs/                     ← architecture diagram source + notes + publish checklist
 ├── data/

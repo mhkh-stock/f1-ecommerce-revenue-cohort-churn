@@ -118,7 +118,16 @@ for key, (text, label) in expected.items():
 
 # --- 4. Numbers vs the live databases ---------------------------------------
 print("== numbers vs live databases ==")
-con = sqlite3.connect(BASE / "data" / "processed" / "f1.db")
+F1DB = BASE / "data" / "processed" / "f1.db"
+MODELDB = BASE / "powerbi" / "f1_powerbi.db"
+# Clean exit, not a traceback — and mode=ro, so a missing database
+# is never silently created as an empty file (review week, 6 Dec 2026).
+for label, p, step in (("f1.db", F1DB, "src/ingest.py"),
+                       ("model DB", MODELDB, "powerbi/build_model.py")):
+    if not p.exists():
+        print(f"ERROR: {p} missing — run {step} first")
+        sys.exit(1)
+con = sqlite3.connect(f"file:{F1DB}?mode=ro", uri=True)
 db_counts = {
     "fact_order_items": 112650,
     "dim_customer": 99441,
@@ -132,7 +141,7 @@ for table, want in db_counts.items():
     check(f"diagram cites {table} {want:,}", f"{want:,}" in mmd)
 con.close()
 
-model = sqlite3.connect(BASE / "powerbi" / "f1_powerbi.db")
+model = sqlite3.connect(f"file:{MODELDB}?mode=ro", uri=True)
 got = model.execute("SELECT COUNT(*) FROM fact_order_items").fetchone()[0]
 check("model DB fact rows = 112,650", got == 112650, f"got {got:,}")
 check("model DB has dim_order_status", model.execute(
