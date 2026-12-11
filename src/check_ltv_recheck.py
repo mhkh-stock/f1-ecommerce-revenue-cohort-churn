@@ -21,6 +21,21 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 DB = ROOT / "data" / "processed" / "f1.db"
 
+def require_files(*paths):
+    """Clean FAIL (no traceback) when a prerequisite file is missing."""
+    missing = [str(p) for p in paths if not Path(p).is_file()]
+    if missing:
+        print("FAIL: missing prerequisite file(s):", file=sys.stderr)
+        for m in missing:
+            print(f"  - {m}", file=sys.stderr)
+        print("Rebuild order: python3 src/download_olist.py, then "
+        "python3 src/ingest.py --source-dir data/raw --db "
+        "data/processed/f1.db, then python3 "
+        "powerbi/build_model.py, then the render/build scripts "
+        "in README.md.", file=sys.stderr)
+        raise SystemExit(1)
+
+
 # Published Phase B numbers (sql/09 Q1, run 9 Nov 2026): cohort ->
 # (customers, repeat_buyers, revenue, ltv). Copied from the sql/09 run
 # output so this script can run without re-running sql/09.
@@ -64,6 +79,7 @@ def month_add(ym, n):
 
 
 def main():
+    require_files(RAW / "olist_customers_dataset.csv", RAW / "olist_orders_dataset.csv", RAW / "olist_order_items_dataset.csv", ROOT / "sql" / "13_cohort_ltv_recheck.sql", DB)
     # --- pure-Python recompute from the raw CSVs ---
     cust_unique = {}  # customer_id -> customer_unique_id
     for r in csv.DictReader(open(RAW / "olist_customers_dataset.csv", encoding="utf-8")):

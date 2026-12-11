@@ -115,6 +115,8 @@ analysis/            One note per finding, each tied to its SQL
 
 ```bash
 pip install -r requirements.txt  # matplotlib, reportlab, pypdf (Python 3.12)
+python3 src/run_checks.py        # full suite: 564 checks, one command
+# Individual rebuild + check steps, for reference:
 python3 src/ingest.py --source-dir data/raw --db data/processed/f1.db
 python3 powerbi/build_model.py    # builds powerbi/f1_powerbi.db + verified_measures.json
 python3 src/render_powerbi_previews.py

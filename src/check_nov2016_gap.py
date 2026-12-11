@@ -30,6 +30,21 @@ PROJECT = Path(__file__).resolve().parent.parent
 RAW = PROJECT / "data" / "raw"
 SQL_15 = PROJECT / "sql" / "15_nov2016_gap_check.sql"
 
+def require_files(*paths):
+    """Clean FAIL (no traceback) when a prerequisite file is missing."""
+    missing = [str(p) for p in paths if not Path(p).is_file()]
+    if missing:
+        print("FAIL: missing prerequisite file(s):", file=sys.stderr)
+        for m in missing:
+            print(f"  - {m}", file=sys.stderr)
+        print("Rebuild order: python3 src/download_olist.py, then "
+        "python3 src/ingest.py --source-dir data/raw --db "
+        "data/processed/f1.db, then python3 "
+        "powerbi/build_model.py, then the render/build scripts "
+        "in README.md.", file=sys.stderr)
+        raise SystemExit(1)
+
+
 TOL = 0.01
 passed = failed = 0
 
@@ -129,6 +144,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default=str(PROJECT / "data" / "processed" / "f1.db"))
     args = ap.parse_args()
+    require_files(RAW / "olist_customers_dataset.csv", RAW / "olist_orders_dataset.csv", RAW / "olist_order_items_dataset.csv", SQL_15, Path(args.db))
 
     raw = load_raw()
     monthly, raw_orders, cohorts, raw_dates_2016, n_raw_dates, \

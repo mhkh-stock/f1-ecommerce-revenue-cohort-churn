@@ -19,6 +19,21 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+def require_files(*paths):
+    """Clean FAIL (no traceback) when a prerequisite file is missing."""
+    missing = [str(p) for p in paths if not Path(p).is_file()]
+    if missing:
+        print("FAIL: missing prerequisite file(s):", file=sys.stderr)
+        for m in missing:
+            print(f"  - {m}", file=sys.stderr)
+        print("Rebuild order: python3 src/download_olist.py, then "
+        "python3 src/ingest.py --source-dir data/raw --db "
+        "data/processed/f1.db, then python3 "
+        "powerbi/build_model.py, then the render/build scripts "
+        "in README.md.", file=sys.stderr)
+        raise SystemExit(1)
+
 FAILURES = []
 PASSES = [0]
 
@@ -31,7 +46,8 @@ def check(name, ok, detail=""):
 
 
 def read(p):
-    return (ROOT / p).read_text(encoding="utf-8")
+    f = ROOT / p
+    return f.read_text(encoding="utf-8") if f.is_file() else ""
 
 
 # --- 1. Files the publish guide + README name must exist -----------
@@ -75,6 +91,7 @@ check("README states target live date", "Fri 27 Nov 2026" in readme)
 check("README states no .pbix bundled", "No `.pbix` is bundled" in readme)
 
 # --- 2. Verified measures ------------------------------------------
+require_files(ROOT / "powerbi" / "verified_measures.json")
 vm = json.loads(read("powerbi/verified_measures.json"))
 dax = read("powerbi/measures.dax")
 

@@ -37,6 +37,21 @@ PROJECT = Path(__file__).resolve().parent.parent
 SQL_10 = PROJECT / "sql" / "10_rfm_segments.sql"
 SQL_11 = PROJECT / "sql" / "11_churn_analysis.sql"
 
+def require_files(*paths):
+    """Clean FAIL (no traceback) when a prerequisite file is missing."""
+    missing = [str(p) for p in paths if not Path(p).is_file()]
+    if missing:
+        print("FAIL: missing prerequisite file(s):", file=sys.stderr)
+        for m in missing:
+            print(f"  - {m}", file=sys.stderr)
+        print("Rebuild order: python3 src/download_olist.py, then "
+        "python3 src/ingest.py --source-dir data/raw --db "
+        "data/processed/f1.db, then python3 "
+        "powerbi/build_model.py, then the render/build scripts "
+        "in README.md.", file=sys.stderr)
+        raise SystemExit(1)
+
+
 TOTAL_CUSTOMERS = 95_420
 TOTAL_ORDERS = 98_666
 TOTAL_REVENUE = 13_591_643.70
@@ -95,6 +110,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", default=str(PROJECT / "data" / "processed" / "f1.db"))
     args = parser.parse_args()
+    require_files(SQL_10, SQL_11, Path(args.db))
 
     conn = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
     try:

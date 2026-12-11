@@ -32,6 +32,21 @@ PROJECT = Path(__file__).resolve().parent.parent
 RAW = PROJECT / "data" / "raw"
 SQL_16 = PROJECT / "sql" / "16_clean_trend_2017_2018.sql"
 
+def require_files(*paths):
+    """Clean FAIL (no traceback) when a prerequisite file is missing."""
+    missing = [str(p) for p in paths if not Path(p).is_file()]
+    if missing:
+        print("FAIL: missing prerequisite file(s):", file=sys.stderr)
+        for m in missing:
+            print(f"  - {m}", file=sys.stderr)
+        print("Rebuild order: python3 src/download_olist.py, then "
+        "python3 src/ingest.py --source-dir data/raw --db "
+        "data/processed/f1.db, then python3 "
+        "powerbi/build_model.py, then the render/build scripts "
+        "in README.md.", file=sys.stderr)
+        raise SystemExit(1)
+
+
 EXCLUDED = ("canceled", "unavailable")
 RESTATED_REVENUE = 13_494_400.74
 RESTATED_ORDERS = 98_199
@@ -115,6 +130,7 @@ def main():
     ap.add_argument("--db", default=str(PROJECT / "data" / "processed"
                                         / "f1.db"))
     args = ap.parse_args()
+    require_files(RAW / "olist_orders_dataset.csv", RAW / "olist_order_items_dataset.csv", SQL_16, Path(args.db))
 
     raw = load_raw()
     monthly = python_monthly(raw)

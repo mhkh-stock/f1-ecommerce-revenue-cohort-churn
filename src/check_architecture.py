@@ -19,6 +19,24 @@ BASE = Path(__file__).resolve().parents[1]
 MMD = BASE / "docs" / "architecture.mmd"
 PNG = BASE / "outputs" / "architecture_diagram.png"
 
+def require_files(*paths):
+    """Clean FAIL (no traceback) when a prerequisite file is missing."""
+    missing = [str(p) for p in paths if not Path(p).is_file()]
+    if missing:
+        print("FAIL: missing prerequisite file(s):", file=sys.stderr)
+        for m in missing:
+            print(f"  - {m}", file=sys.stderr)
+        print("Rebuild order: python3 src/download_olist.py, then "
+        "python3 src/ingest.py --source-dir data/raw --db "
+        "data/processed/f1.db, then python3 "
+        "powerbi/build_model.py, then the render/build scripts "
+        "in README.md.", file=sys.stderr)
+        raise SystemExit(1)
+
+require_files(BASE / "data" / "processed" / "f1.db",
+              BASE / "powerbi" / "f1_powerbi.db")
+
+
 passed = 0
 failed = 0
 failures = []
@@ -36,7 +54,8 @@ def check(name, cond, detail=""):
 
 
 def read(rel):
-    return (BASE / rel).read_text(encoding="utf-8")
+    p = BASE / rel
+    return p.read_text(encoding="utf-8") if p.is_file() else ""
 
 
 # --- 0. Diagram source + render exist --------------------------------------
@@ -97,6 +116,7 @@ check("diagram says '11 headlines reconciled 3 ways'",
 
 # --- 3. Numbers vs verified_measures.json -----------------------------------
 print("== numbers vs verified_measures.json ==")
+require_files(BASE / "powerbi" / "verified_measures.json")
 vm = json.loads(read("powerbi/verified_measures.json"))
 expected = {
     "fact_rows": ("112,650", "fact rows"),
