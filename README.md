@@ -115,6 +115,14 @@ analysis/            One note per finding, each tied to its SQL
 
 ```bash
 pip install -r requirements.txt  # matplotlib, reportlab, pypdf (Python 3.12)
+# Fresh clone first: download the raw Olist CSVs and rebuild the local
+# databases/previews (raw data and .db files are not shipped in the repo):
+python3 src/download_olist.py
+python3 src/ingest.py --source-dir data/raw --db data/processed/f1.db
+python3 powerbi/build_model.py
+python3 src/render_powerbi_previews.py
+python3 src/render_dashboard_pages.py
+python3 src/build_one_pager.py
 python3 src/run_checks.py        # full suite: 564 checks, one command
 # Individual rebuild + check steps, for reference:
 python3 src/ingest.py --source-dir data/raw --db data/processed/f1.db

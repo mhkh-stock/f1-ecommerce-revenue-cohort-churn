@@ -2,6 +2,9 @@
 # CSVs, never uploaded. (Not a bare `data/...db` path: every .db
 # in the project is generated, so the wildcard covers them all.)
 *.db
+# Downloaded raw CSVs + processed DB are local build input, never uploaded.
+data/raw/
+data/processed/
 # Python
 __pycache__/
 *.pyc

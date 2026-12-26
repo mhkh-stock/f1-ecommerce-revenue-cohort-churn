@@ -2,8 +2,8 @@
 GitHub mirror that hosts the Kaggle Brazilian E-Commerce dataset files
 (olist/work-at-olist-data, datasets/, official Olist repo). Verifies each
 file by checking its header row against the known Olist schema before
-accepting it. Writes to data/raw/ (NOT shipped as repo data — the repo
-ships the loader + the SQLite star, raw CSVs stay local build input).
+accepting it. Writes to data/raw/ (NOT shipped as repo data — the repo ships the
+loader; the raw CSVs and the rebuilt SQLite star stay local build input).
 """
 import sys
 import urllib.request

@@ -10,7 +10,8 @@ Downloaded 2 Nov 2026 from the official Olist repository
 by Olist"). Loader: `src/ingest.py`; downloader: `src/download_olist.py`
 (header-checked per file). Raw CSVs live in `data/raw/` as local
 build input only; the repo ships the loader, the schema and the
-SQLite star (`data/processed/f1.db`), not the raw files.
+SQLite star is rebuilt locally at `data/processed/f1.db` (also not
+uploaded), so neither the raw files nor the database ship in the repo.
 
 Licence note: the Olist repo README carries no licence file, so the
 raw CSVs are NOT redistributed from this repo. Check the Kaggle
